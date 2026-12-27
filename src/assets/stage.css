@@ -1,0 +1,511 @@
+.stage-box {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.stage {
+  --kawung: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%223%22%3E%3Cg%20transform%3D%22rotate(45%2060%2060)%22%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2224%22%20rx%3D%2217%22%20ry%3D%2232%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2224%22%20rx%3D%226%22%20ry%3D%2216%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(135%2060%2060)%22%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2224%22%20rx%3D%2217%22%20ry%3D%2232%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2224%22%20rx%3D%226%22%20ry%3D%2216%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(225%2060%2060)%22%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2224%22%20rx%3D%2217%22%20ry%3D%2232%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2224%22%20rx%3D%226%22%20ry%3D%2216%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(315%2060%2060)%22%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2224%22%20rx%3D%2217%22%20ry%3D%2232%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2224%22%20rx%3D%226%22%20ry%3D%2216%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%220%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22120%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%224%22%2F%3E%3C%2Fsvg%3E");
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* --w dan --h diisi Stage.vue sesuai rasio output. --m: tepi samping, melebar di layar ultrawide. */
+  --m: max(110px, (var(--w) - 2400px) / 2);
+  width: var(--w);
+  height: var(--h);
+  transform-origin: 0 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: Archivo, Arial, sans-serif;
+  line-height: 1.1;
+  font-synthesis: none;
+}
+.stage * {
+  box-sizing: border-box;
+  margin: 0;
+}
+.stage .layer,
+.stage .bg,
+.stage .shade,
+.stage .black {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.stage .layer {
+  background: var(--base);
+}
+.stage .bg img,
+.stage .bg video,
+.stage .full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage .full.contain {
+  object-fit: contain;
+}
+.stage .shade {
+  background: #000;
+}
+.stage .black {
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.6s;
+  z-index: 50;
+  pointer-events: none;
+}
+.stage .black.on {
+  opacity: 1;
+}
+/* latar bawaan */
+.stage .kawung {
+  position: absolute;
+  inset: -240px;
+  background: var(--accent);
+  opacity: 0.17;
+  -webkit-mask: var(--kawung) 0 0/240px 240px;
+  mask: var(--kawung) 0 0/240px 240px;
+  animation: drift 40s linear infinite;
+}
+@keyframes drift {
+  to {
+    transform: translate(240px, 240px);
+  }
+}
+.stage .sinar {
+  position: absolute;
+  left: 50%;
+  top: 115%;
+  --r: calc(var(--w) / 2 + var(--h) * 1.15);
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  margin: calc(var(--r) * -1);
+  background: repeating-conic-gradient(var(--accent) 0 5deg, transparent 5deg 15deg);
+  opacity: 0.2;
+  animation: putar 120s linear infinite;
+}
+@keyframes putar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.stage .sorot i {
+  position: absolute;
+  top: -200px;
+  width: 22%;
+  height: calc(var(--h) + 620px);
+  transform-origin: 50% 0;
+  background: linear-gradient(var(--accent), transparent 85%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  opacity: 0.3;
+  animation: ayun 9s ease-in-out infinite alternate;
+}
+@keyframes ayun {
+  from {
+    transform: rotate(var(--a));
+  }
+  to {
+    transform: rotate(var(--b));
+  }
+}
+/* isi */
+.stage .txt > * {
+  white-space: pre-line;
+}
+.stage .kicker {
+  font-size: 46px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 26px;
+  line-height: 1.2;
+}
+.stage .name {
+  font-size: 128px;
+  font-weight: 800;
+  font-stretch: 88%;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.stage .role {
+  font-size: 50px;
+  font-weight: 450;
+  line-height: 1.25;
+  margin-top: 34px;
+  text-wrap: balance;
+}
+.stage .txt {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  top: 90px;
+  bottom: 120px;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+.stage .kiri .txt {
+  left: calc(var(--m) + 850px);
+  right: var(--m);
+}
+.stage .kanan .txt {
+  left: var(--m);
+  right: calc(var(--m) + 850px);
+}
+.stage .tengah .txt {
+  left: 160px;
+  right: 160px;
+  top: 58.3%;
+  bottom: 6.5%;
+  text-align: center;
+}
+.stage .tengah .kicker {
+  margin-bottom: 14px;
+}
+.stage .tengah .role {
+  margin-top: 16px;
+  font-size: 42px;
+}
+.stage .tengah .name {
+  font-size: 96px;
+}
+.stage .photo {
+  position: absolute;
+}
+.stage .kiri .photo {
+  left: var(--m);
+}
+.stage .kanan .photo {
+  right: var(--m);
+}
+.stage .photo.kotak {
+  width: 740px;
+  height: min(var(--h) - 230px, 1100px);
+  top: calc((var(--h) - min(var(--h) - 230px, 1100px)) / 2 - 25px);
+  background: var(--accent);
+}
+.stage .photo.bulat {
+  width: 740px;
+  height: 740px;
+  top: calc(var(--h) / 2 - 370px);
+  border-radius: 50%;
+  background: var(--accent);
+  padding: 14px;
+}
+.stage .photo.bulat > * {
+  border-radius: 50%;
+}
+.stage .photo.polos {
+  width: 800px;
+  height: min(var(--h) - 80px, 1300px);
+  bottom: 0;
+}
+.stage .photo > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.stage .photo.polos > * {
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.stage .tengah .photo {
+  left: 50%;
+  right: auto;
+  top: 6.5%;
+  bottom: auto;
+  transform: translateX(-50%);
+  width: calc(var(--h) / 2);
+  height: calc(var(--h) / 2);
+}
+.stage .t-judul .txt,
+.stage .t-mundur .txt {
+  left: 160px;
+  right: 160px;
+  top: 90px;
+  bottom: 120px;
+  text-align: center;
+}
+.stage .t-judul .name {
+  font-size: 168px;
+}
+.stage .clock {
+  font-size: min(360px, var(--w) * 0.1875);
+  font-weight: 800;
+  font-stretch: 88%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.stage .t-mundur .kicker {
+  font-size: 64px;
+}
+/* Layar tegak atau persegi: foto di atas, teks di bawahnya, apa pun posisi fotonya. */
+.stage.portrait .t-orang {
+  --size: min(var(--w) * 0.75, var(--h) * 0.42);
+  --top: max(190px, (var(--h) - var(--size) - 420px) / 2);
+}
+.stage.portrait .t-orang .photo {
+  top: var(--top);
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  width: var(--size);
+  height: var(--size);
+  transform: translateX(-50%);
+}
+.stage.portrait .t-orang .txt {
+  top: calc(var(--top) + var(--size) + 30px);
+  bottom: 90px;
+  left: 80px;
+  right: 80px;
+  justify-content: flex-start;
+  text-align: center;
+}
+.stage.portrait .t-orang .kicker {
+  margin-bottom: 14px;
+}
+.stage.portrait .t-orang .name {
+  font-size: 100px;
+}
+.stage.portrait .t-orang .role {
+  font-size: 44px;
+  margin-top: 16px;
+}
+.stage.portrait .t-judul .txt,
+.stage.portrait .t-mundur .txt {
+  left: 80px;
+  right: 80px;
+}
+.stage.portrait .t-judul .name {
+  font-size: 130px;
+}
+/* animasi masuk */
+.stage .go .photo > *,
+.stage .go .photo {
+  animation-duration: 1s;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.stage .go.a-tirai .photo {
+  animation-name: tirai;
+}
+@keyframes tirai {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.stage .go.a-geser .photo {
+  animation-name: geser;
+}
+.stage .go.a-geser.kanan .photo {
+  --dx: calc(var(--m) + 800px);
+}
+.stage .go.a-geser.tengah .photo,
+.stage.portrait .go.a-geser .photo {
+  --dx: calc(var(--w) * -0.9);
+}
+@keyframes geser {
+  from {
+    translate: var(--dx, calc(var(--m) * -1 - 800px)) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+.stage .go.a-zoom .photo {
+  animation-name: zoom;
+}
+@keyframes zoom {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+.stage .go.a-naik .photo {
+  animation-name: naik;
+}
+@keyframes naik {
+  from {
+    translate: 0 500px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+.stage .go .txt > * {
+  animation: teks 0.8s cubic-bezier(0.16, 1, 0.3, 1) both 0.35s;
+}
+.stage .go .txt > *:nth-child(2) {
+  animation-delay: 0.47s;
+}
+.stage .go .txt > *:nth-child(3) {
+  animation-delay: 0.6s;
+}
+@keyframes teks {
+  from {
+    translate: 0 60px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+.stage .go.a-tanpa .photo,
+.stage .go.a-tanpa .txt > * {
+  animation: none;
+}
+/* transisi */
+.stage .in-fade {
+  animation: tfade 0.8s both;
+}
+@keyframes tfade {
+  from {
+    opacity: 0;
+  }
+}
+.stage .in-geser {
+  animation: tgeser 0.8s cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+@keyframes tgeser {
+  from {
+    transform: translateX(100%);
+  }
+}
+.stage .in-sapu {
+  animation: tsapu 0.9s cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+@keyframes tsapu {
+  from {
+    clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 130% 0, 100% 100%, -30% 100%);
+  }
+}
+/* transisi logo */
+.stage .sting {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+}
+.stage .sting video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage .slab {
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  --pad: calc(var(--h) / 4 + 170px);
+  left: calc(var(--pad) * -1);
+  width: calc(var(--w) + var(--pad) * 2);
+}
+.stage .slab.s1 {
+  background: var(--accent);
+}
+.stage .slab.s2 {
+  background: #fff;
+}
+.stage .slab.s3 {
+  background:
+    linear-gradient(100deg, rgba(0, 0, 0, 0.45), transparent 35% 65%, rgba(0, 0, 0, 0.45)), var(--base);
+}
+.stage .streak {
+  position: absolute;
+  height: 10px;
+  width: 900px;
+  background: var(--accent);
+  transform: translateX(-1000px) skewX(-18deg);
+}
+.stage .mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.stage .mark > * {
+  grid-area: 1/1;
+  max-width: min(1000px, var(--w) * 0.8);
+  max-height: 560px;
+}
+.stage .mark img {
+  width: 1000px;
+  height: 560px;
+  object-fit: contain;
+}
+.stage .mark div {
+  font-size: min(170px, var(--w) * 0.1);
+  font-weight: 900;
+  font-stretch: 80%;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  text-align: center;
+  max-width: min(1500px, var(--w) * 0.85);
+  text-wrap: balance;
+}
+.stage .flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+}
+/* tumpangan */
+.stage .logo {
+  position: absolute;
+  right: 60px;
+  top: 50px;
+  max-width: 260px;
+  max-height: 130px;
+  z-index: 20;
+}
+.stage .logo.l {
+  right: auto;
+  left: 60px;
+}
+.stage .run {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 78px;
+  background: var(--accent);
+  color: var(--onaccent);
+  z-index: 20;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 42px;
+  font-weight: 600;
+  line-height: 78px;
+}
+.stage .run span {
+  position: absolute;
+  left: 0;
+  animation: jalan var(--dur, 20s) linear infinite;
+}
+@keyframes jalan {
+  from {
+    transform: translateX(var(--w));
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}

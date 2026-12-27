@@ -1,0 +1,60 @@
+name: Release
+
+# Push tag versi (misalnya v1.0.1) membuat draft release berisi installer Windows dan Linux.
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundle: nsis
+          - os: ubuntu-22.04
+            bundle: deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cek tag sama dengan versi di package.json
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+
+      - name: Pasang dependensi Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Acaraku ${{ github.ref_name }}
+          releaseBody: |
+            **Windows 10/11:** unduh file `-setup.exe`, lalu klik dua kali. Kalau muncul peringatan "Unknown publisher", pilih *More info*, lalu *Run anyway*.
+
+            **Ubuntu, Zorin, Mint, Debian:** unduh file `.deb`, lalu jalankan `sudo apt install ./nama-file.deb`.
+          generateReleaseNotes: true
+          releaseDraft: true
+          uploadUpdaterJson: false
+          args: --bundles ${{ matrix.bundle }}

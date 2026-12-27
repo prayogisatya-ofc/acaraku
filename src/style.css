@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: Archivo, Arial, sans-serif;
+  --color-bg: #0e0f11;
+  --color-panel: #1a1c1f;
+  --color-raised: #2c3036;
+  --color-hover: #383d44;
+  --color-field: #111214;
+  --color-line: #343940;
+  --color-ink: #f0f1f3;
+  --color-mute: #a4aab3;
+  /* Merah dan hijau hanya untuk tally Program/Preview, biru untuk kontrol. */
+  --color-live: #d42f2c;
+  --color-prev: #16834a;
+  --color-warn: #f2b03a;
+  --color-ctl: #5b9dff;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg text-ink text-sm;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-1 outline-ctl;
+  }
+  input[type='checkbox'],
+  input[type='range'] {
+    @apply accent-ctl;
+  }
+  input[type='checkbox'] {
+    @apply size-4;
+  }
+  kbd {
+    @apply rounded-sm bg-black/35 px-1.5 py-0.5 font-sans text-xs font-medium text-current;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded bg-raised px-3 font-medium whitespace-nowrap hover:bg-hover disabled:cursor-default disabled:opacity-40 disabled:hover:bg-raised;
+  }
+  .btn-icon {
+    @apply w-8 px-0;
+  }
+  .btn svg,
+  .icon {
+    @apply size-[18px] shrink-0;
+  }
+  .field {
+    @apply h-9 w-full min-w-0 rounded border border-line bg-field px-2.5;
+  }
+  /* Kolom teks yang menerima Enter, tingginya mengikuti isi. */
+  .field-lines {
+    @apply block field-sizing-content h-auto max-h-40 min-h-9 resize-none py-[7px] leading-5;
+  }
+  .label {
+    @apply mb-1 block text-[13px] text-mute;
+  }
+  .check {
+    @apply inline-flex min-h-9 cursor-pointer items-center gap-2 whitespace-nowrap;
+  }
+  .swatch {
+    @apply h-9 w-12 cursor-pointer rounded border border-line bg-field p-1;
+  }
+
+  .panel {
+    @apply flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded bg-panel;
+  }
+  .panel-head {
+    @apply flex h-10 shrink-0 items-center gap-2 border-b border-line px-3 text-[15px] font-semibold;
+  }
+  .panel-body {
+    @apply min-h-0 flex-1 overflow-auto p-3;
+  }
+
+  .split {
+    @apply flex size-full min-h-0 min-w-0;
+  }
+  .split.vertical {
+    @apply flex-col;
+  }
+  .split > .pane {
+    @apply min-h-0 min-w-0;
+  }
+  .split > .pane:first-child {
+    flex: 0 1 var(--size);
+    min-width: var(--min-a);
+  }
+  .split > .pane:last-child {
+    flex: 1 1 0;
+    min-width: var(--min-b);
+  }
+  .split.vertical > .pane:first-child {
+    min-width: 0;
+    min-height: var(--min-a);
+  }
+  .split.vertical > .pane:last-child {
+    min-width: 0;
+    min-height: var(--min-b);
+  }
+  .split > .bar {
+    @apply relative w-1.5 shrink-0 cursor-col-resize touch-none rounded-full after:absolute after:inset-y-0 after:-inset-x-1 after:z-10 hover:bg-ctl focus-visible:bg-ctl focus-visible:outline-none active:bg-ctl;
+  }
+  .split.vertical > .bar {
+    @apply h-1.5 w-full cursor-row-resize after:inset-x-0 after:-inset-y-1;
+  }
+  /* Layar sempit: panel ditumpuk, tidak ada batas yang digeser. */
+  @media (width < 64rem) {
+    .split:not(.keep),
+    .split:not(.keep) > .pane {
+      display: contents;
+    }
+    .split:not(.keep) > .bar {
+      display: none;
+    }
+  }
+}
