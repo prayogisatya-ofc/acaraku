@@ -1,0 +1,44 @@
+name: Laporan bug
+description: Ada yang tidak berjalan semestinya
+labels: [bug]
+body:
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Apa yang terjadi?
+      description: Jelaskan juga apa yang seharusnya terjadi. Screenshot atau video sangat membantu.
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah untuk mengulang
+      placeholder: |
+        1. Buka ...
+        2. Klik ...
+    validations:
+      required: true
+  - type: input
+    id: versi
+    attributes:
+      label: Versi Acaraku
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: sistem
+    attributes:
+      label: Dijalankan di
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux (.deb)
+        - Browser
+        - Lainnya
+    validations:
+      required: true
+  - type: input
+    id: layar
+    attributes:
+      label: Layar output
+      description: Isi kalau masalahnya di tayangan, misalnya proyektor 1920 × 1080 atau LED wall.
