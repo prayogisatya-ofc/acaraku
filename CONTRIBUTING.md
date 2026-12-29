@@ -28,7 +28,7 @@ Repo ini belum punya tes otomatis. CI hanya memastikan aplikasi bisa di-build di
 
 ## Menambah dependensi atau aset
 
-- Setelah dependensi berubah, jalankan `npm run licenses` dan commit hasilnya. Library npm baru yang ikut di hasil build perlu ditambahkan ke daftar `NPM` di `scripts/licenses.mjs`.
+- Setelah dependensi berubah, jalankan `npm run licenses` dan commit hasilnya. Library npm baru yang ikut di hasil build perlu ditambahkan ke daftar `NPM` di `scripts/licenses.mjs`. Kalau skrip melaporkan paket tanpa teks lisensi, tambahkan teks dari sumber aslinya ke `scripts/license-texts`.
 - Acaraku harus tetap berjalan tanpa internet, jadi jangan memuat font, skrip, atau media dari CDN.
 - Font, gambar, dan musik harus boleh disebarluaskan. Cantumkan sumber dan lisensinya di pull request.
 
