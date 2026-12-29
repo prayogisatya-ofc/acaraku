@@ -1,7 +1,7 @@
 // Menyusun licenses/npm.txt dan licenses/rust.txt dari dependensi yang ikut di hasil build.
 // Jalankan `npm run licenses` setiap kali dependensi berubah. Perlu Node.js dan Rust.
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 const NPM = [
@@ -10,13 +10,18 @@ const NPM = [
 ]
 const TARGETS = ['x86_64-unknown-linux-gnu', 'x86_64-pc-windows-msvc']
 
+// Teks lisensi untuk paket yang tidak menyertakan filenya sendiri, satu file per nama paket.
+const EXTRA = 'scripts/license-texts'
+
 const cargo = (...args) =>
   execFileSync('cargo', [...args, '--locked', '--manifest-path', 'src-tauri/Cargo.toml'], {
     encoding: 'utf8',
     maxBuffer: 2 ** 28,
   })
 
-function texts(dir, license) {
+const clean = (path) => readFileSync(path, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim()
+
+function texts({ name, dir, license }) {
   let files = readdirSync(dir, { withFileTypes: true })
     .filter((f) => f.isFile() && /^(licen[sc]e|copying|copyright|notice|unlicense)/i.test(f.name))
     .map((f) => f.name)
@@ -24,7 +29,9 @@ function texts(dir, license) {
   // Untuk lisensi pilihan ("MIT OR Apache-2.0"), teks MIT saja sudah cukup.
   if (/\bMIT\b/.test(license) && !/\bAND\b/.test(license) && files.some((f) => /mit$|mit\./i.test(f)))
     files = files.filter((f) => /mit$|mit\.|copyright|notice/i.test(f))
-  return files.map((f) => readFileSync(join(dir, f), 'utf8').replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim())
+  const extra = join(EXTRA, `${name}.txt`)
+  if (!files.length && existsSync(extra)) return [clean(extra)]
+  return files.map((f) => clean(join(dir, f)))
 }
 
 // Paket dengan teks lisensi yang sama persis digabung supaya filenya tetap ringkas.
@@ -33,18 +40,17 @@ function write(file, intro, packages) {
   const missing = []
   for (const p of packages) {
     const line = `${p.name} ${p.version} (${p.license}) ${p.url}`
-    const found = texts(p.dir, p.license)
-    if (!found.length) missing.push(p.authors?.length ? `${line}\n  Pembuat: ${p.authors.join(', ')}` : line)
+    const found = texts(p)
+    if (!found.length) missing.push(line)
     for (const t of found) groups.set(t, [...(groups.get(t) ?? []), line])
   }
+  if (missing.length)
+    throw new Error(`Paket tanpa teks lisensi. Tambahkan ke ${EXTRA}/<nama paket>.txt:\n${missing.join('\n')}`)
   const rule = '='.repeat(80)
   const parts = [intro]
-  if (missing.length)
-    parts.push(`Paket berikut tidak menyertakan file lisensi. Lisensinya sesuai yang tertulis di dalam kurung:\n\n${missing.join('\n')}`)
   for (const [text, lines] of groups) parts.push(`${lines.join('\n')}\n\n${text}`)
   writeFileSync(file, parts.join(`\n\n${rule}\n\n`) + '\n')
-  console.log(`${file}: ${packages.length} paket, ${missing.length} tanpa file lisensi`)
-  for (const m of missing) console.log('  ' + m.split('\n')[0])
+  console.log(`${file}: ${packages.length} paket`)
 }
 
 write(
@@ -74,7 +80,6 @@ write(
       name: p.name,
       version: p.version,
       license: p.license ?? 'lihat teks lisensi',
-      authors: p.authors,
       dir: dirname(p.manifest_path),
       url: `https://crates.io/crates/${p.name}/${p.version}`,
     }))
