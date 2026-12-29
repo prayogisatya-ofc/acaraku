@@ -4,6 +4,8 @@
 
 Kendali layar acara, dari pembukaan sampai penutup. Operator menyiapkan tampilan berikutnya di **Preview**, lalu menayangkannya ke proyektor atau LED dengan satu tombol **TAKE**.
 
+_Acaraku is a free, offline show-control app for event screens: cue speakers, titles, media, and countdowns in Preview, then TAKE them live to a projector or LED wall. The interface mixes Indonesian and English. Runs on Windows and Linux._
+
 ![Tampilan Acaraku](docs/screenshot.png)
 
 ## Fitur
@@ -18,7 +20,7 @@ Kendali layar acara, dari pembukaan sampai penutup. Operator menyiapkan tampilan
 
 ## Unduh
 
-Ambil installer terbaru di halaman **Releases**.
+Ambil installer terbaru di halaman [Releases](https://github.com/prayogisatya-ofc/acaraku/releases/latest).
 
 | Sistem | File |
 | --- | --- |
@@ -48,7 +50,13 @@ npm run app:build -- --bundles deb    # installer Linux
 npm run app:build -- --bundles nsis   # installer Windows (jalankan di Windows)
 ```
 
+## Berkontribusi
+
+Laporan bug, ide, dan pull request diterima. Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk memulai, dan [SECURITY.md](SECURITY.md) untuk melaporkan celah keamanan.
+
 ## Membuat rilis
+
+Kalau dependensi berubah sejak rilis terakhir, jalankan `npm run licenses` dan commit hasilnya dulu.
 
 ```sh
 npm version patch   # atau minor / major: menaikkan versi, commit, dan membuat tag
@@ -65,5 +73,7 @@ Kode Acaraku berlisensi [MIT](LICENSE). Yang tidak termasuk lisensi MIT:
 - **Musik bawaan** di `src/assets/music`, dibuat dengan [ElevenLabs Music](https://elevenlabs.io/music) dan tunduk pada ketentuan ElevenLabs. Kalau Anda membuat turunan, ganti dengan musik Anda sendiri.
 - **Font bawaan:** Archivo, Montserrat, Oswald, Playfair Display, dan Great Vibes ([SIL OFL 1.1](licenses/fonts-OFL.txt)), serta Roboto Slab ([Apache 2.0](licenses/roboto-slab-Apache-2.0.txt)).
 - **Foto dalam screenshot:** [Wayang Pandawa](https://commons.wikimedia.org/wiki/File:Wayang_Pandawa.jpg) oleh Gunawan Kartapranata dan [gong gamelan degung](https://commons.wikimedia.org/wiki/File:Closeup_of_a_gong_from_gamelan_degung.jpg) oleh Feureau, keduanya CC BY-SA 3.0.
+
+Lisensi library pihak ketiga ada di [licenses/npm.txt](licenses/npm.txt) dan [licenses/rust.txt](licenses/rust.txt), dan ikut terpasang bersama aplikasi desktop. Kalau Anda membagikan `dist/index.html`, sertakan juga `LICENSE` dan folder `licenses`.
 
 Dibuat dengan [Vue](https://vuejs.org), [Tailwind CSS](https://tailwindcss.com), [Tauri](https://tauri.app), dan [Tabler Icons](https://tabler.io/icons).
